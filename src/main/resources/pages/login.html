@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="个性化学习路径规划与进度追踪系统登录入口，面向学员、教师与系统管理员。">
+    <title>登录 - 个性化学习路径规划与进度追踪系统</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="login-page">
+    <section class="login-brand-pane">
+        <div class="brand-mark">
+            <span class="brand-mark-dot">学</span>
+            <span>个性化学习路径规划与进度追踪系统</span>
+        </div>
+
+        <div class="login-hero">
+            <h1>以测评驱动一人一路径，构建「学习—追踪—干预—改进」闭环</h1>
+            <p>支持入学测评与学员画像构建、个性化路径自动生成与教师微调、三级进度实时追踪、可配置预警干预以及完整结业档案沉淀。</p>
+            <ul class="feature-list">
+                <li>
+                    <strong>精准画像与动态重排</strong>
+                    <span>按薄弱知识点与学习目标自动规划阶段路径，随阶段测评结果动态优化。</span>
+                </li>
+                <li>
+                    <strong>三级颗粒度进度追踪</strong>
+                    <span>课时、章节、知识点联动汇总，周报月报与全局看板统一口径。</span>
+                </li>
+                <li>
+                    <strong>精细权限与全程留痕</strong>
+                    <span>学员、导师、管理员角色隔离，路径审核、调整与预警干预全记录可追溯。</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="login-brand-foot">Personalized Learning Path &amp; Progress Tracking System · V1.0</div>
+    </section>
+
+    <main class="login-form-pane">
+        <div class="login-card">
+            <h2>账号登录</h2>
+            <p class="login-subtitle">请输入系统分配的账号与密码进入对应角色工作台</p>
+
+            <div id="login-error" class="alert alert-danger" style="display:none;" role="alert"></div>
+
+            <form id="login-form" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="username">登录账号 <span class="req">*</span></label>
+                    <input id="username" name="username" type="text" class="form-control"
+                           placeholder="例如：admin / teacher1 / student1" autocomplete="username" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">登录密码 <span class="req">*</span></label>
+                    <input id="password" name="password" type="password" class="form-control"
+                           placeholder="请输入密码" autocomplete="current-password" required>
+                </div>
+
+                <button id="login-submit-btn" type="submit" class="btn btn-primary btn-block">登录系统</button>
+            </form>
+
+            <div class="demo-accounts">
+                <div class="demo-accounts-title">演示环境快捷填入（点击填充账号密码）</div>
+                <div class="demo-chips">
+                    <button type="button" class="demo-chip" data-user="admin" data-pass="Admin@123">管理员</button>
+                    <button type="button" class="demo-chip" data-user="teacher1" data-pass="Teacher@123">张明导师</button>
+                    <button type="button" class="demo-chip" data-user="student1" data-pass="Student@123">学员李华</button>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="/webjars/jquery/3.7.1/jquery.min.js"></script>
+<script src="/js/common.js"></script>
+<script>
+    (function ($) {
+        'use strict';
+
+        function showError(msg) {
+            $('#login-error').text(msg).show();
+        }
+
+        function resolveRedirectTarget() {
+            var params = new URLSearchParams(window.location.search);
+            var next = params.get('next');
+            if (next && next.startsWith('/') && !next.startsWith('//') && next !== '/login') {
+                return next;
+            }
+            return '/';
+        }
+
+        $('.demo-chip').on('click', function () {
+            $('#username').val($(this).data('user'));
+            $('#password').val($(this).data('pass'));
+            $('#login-error').hide();
+        });
+
+        $('#login-form').on('submit', function (e) {
+            e.preventDefault();
+            var username = $.trim($('#username').val());
+            var password = $('#password').val();
+            $('#login-error').hide();
+
+            if (!username) {
+                showError('请输入登录账号');
+                $('#username').focus();
+                return;
+            }
+            if (!password) {
+                showError('请输入登录密码');
+                $('#password').focus();
+                return;
+            }
+
+            var $btn = $('#login-submit-btn');
+            $btn.prop('disabled', true).text('正在登录...');
+
+            PLPS.api({
+                url: '/api/auth/login',
+                method: 'POST',
+                data: { username: username, password: password }
+            }).done(function () {
+                window.location.href = resolveRedirectTarget();
+            }).fail(function (msg) {
+                showError(msg || '登录失败，请检查账号或密码');
+                $btn.prop('disabled', false).text('登录系统');
+            });
+        });
+    })(jQuery);
+</script>
+</body>
+</html>

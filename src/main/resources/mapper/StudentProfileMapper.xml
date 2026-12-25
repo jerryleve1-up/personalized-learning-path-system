@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.plps.user.mapper.StudentProfileMapper">
+
+    <select id="selectByStudentId" resultType="com.plps.user.entity.StudentProfile">
+        SELECT id, student_id, advisor_teacher_id, learning_goal, target_kp_ids,
+               weekly_study_hours, learning_preference, entrance_assessed, created_at, updated_at
+        FROM student_profile
+        WHERE student_id = #{studentId}
+    </select>
+
+    <select id="selectByAdvisorTeacherId" resultType="com.plps.user.entity.StudentProfile">
+        SELECT id, student_id, advisor_teacher_id, learning_goal, target_kp_ids,
+               weekly_study_hours, learning_preference, entrance_assessed, created_at, updated_at
+        FROM student_profile
+        WHERE advisor_teacher_id = #{advisorTeacherId}
+        ORDER BY student_id ASC
+    </select>
+
+    <insert id="insert" parameterType="com.plps.user.entity.StudentProfile" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO student_profile (
+            student_id, advisor_teacher_id, learning_goal, target_kp_ids,
+            weekly_study_hours, learning_preference, entrance_assessed
+        ) VALUES (
+            #{studentId}, #{advisorTeacherId}, #{learningGoal}, #{targetKpIds},
+            COALESCE(#{weeklyStudyHours}, 6.0),
+            COALESCE(#{learningPreference}, 'BALANCED'),
+            COALESCE(#{entranceAssessed}, 0)
+        )
+    </insert>
+
+    <update id="updateAdvisorTeacher">
+        UPDATE student_profile
+        SET advisor_teacher_id = #{advisorTeacherId}
+        WHERE student_id = #{studentId}
+    </update>
+</mapper>

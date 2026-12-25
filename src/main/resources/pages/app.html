@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="个性化学习路径规划与进度追踪系统工作台">
+    <title>工作台 - 个性化学习路径规划与进度追踪系统</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" aria-label="主导航">
+        <div class="sidebar-header">
+            <span class="brand-mark-dot">学</span>
+            <span class="sidebar-title">个性化学习路径系统</span>
+        </div>
+        <nav id="sidebar-nav" class="sidebar-nav"></nav>
+        <div class="sidebar-footer">
+            <div>系统版本 V1.0</div>
+            <div id="sidebar-role-note">正在加载身份...</div>
+        </div>
+    </aside>
+
+    <div class="main-layout">
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1 id="page-title" class="topbar-heading">工作台首页</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="user-pill">
+                    <span id="user-avatar" class="user-avatar">用</span>
+                    <div class="user-meta">
+                        <strong id="user-real-name">--</strong>
+                        <span id="user-role-badge"></span>
+                    </div>
+                </div>
+                <button id="logout-btn" type="button" class="btn btn-ghost btn-sm">退出登录</button>
+            </div>
+        </header>
+
+        <main id="app-content" class="content-area">
+            <div class="panel">
+                <div class="empty-state">
+                    <h3>正在加载工作台...</h3>
+                    <p>请稍候，系统正在校验您的角色与数据访问范围。</p>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- 新增/编辑用户弹窗 -->
+<div id="user-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3 id="user-modal-title">新增用户账号</h3>
+            <button type="button" class="modal-close" data-close-modal="user-modal" aria-label="关闭">&times;</button>
+        </div>
+        <form id="user-form" novalidate>
+            <div class="modal-body">
+                <div id="user-form-error" class="alert alert-danger" style="display:none;"></div>
+                <input type="hidden" id="uf-id">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="uf-username">登录账号 <span class="req">*</span></label>
+                        <input id="uf-username" type="text" class="form-control" placeholder="3~64位字母/数字/下划线">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="uf-real-name">真实姓名 <span class="req">*</span></label>
+                        <input id="uf-real-name" type="text" class="form-control" placeholder="请输入姓名">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="uf-role">用户角色 <span class="req">*</span></label>
+                        <select id="uf-role" class="form-control">
+                            <option value="STUDENT">学员 (STUDENT)</option>
+                            <option value="TEACHER">教师/导师 (TEACHER)</option>
+                            <option value="ADMIN">系统管理员 (ADMIN)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="uf-status">账号状态</label>
+                        <select id="uf-status" class="form-control">
+                            <option value="1">启用</option>
+                            <option value="0">停用</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="uf-password-wrap" class="form-group">
+                    <label class="form-label" for="uf-password">初始密码 <span class="req">*</span></label>
+                    <input id="uf-password" type="password" class="form-control" placeholder="至少 6 位字符（服务端 BCrypt 加密存储）">
+                </div>
+
+                <div id="uf-advisor-wrap" class="form-group">
+                    <label class="form-label" for="uf-advisor">分配指导教师</label>
+                    <select id="uf-advisor" class="form-control">
+                        <option value="">暂不分配</option>
+                    </select>
+                    <div class="form-hint">绑定后该指导教师可在教师端查看并管理此学员的路径与预警。</div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="uf-email">联系邮箱</label>
+                        <input id="uf-email" type="email" class="form-control" placeholder="选填">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="uf-phone">手机号</label>
+                        <input id="uf-phone" type="text" class="form-control" placeholder="选填">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close-modal="user-modal">取消</button>
+                <button id="uf-submit-btn" type="submit" class="btn btn-primary">保存提交</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 重置密码弹窗 -->
+<div id="reset-pwd-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-pwd-title">
+    <div class="modal-dialog" style="max-width:420px;">
+        <div class="modal-header">
+            <h3 id="reset-pwd-title">重置账号密码</h3>
+            <button type="button" class="modal-close" data-close-modal="reset-pwd-modal" aria-label="关闭">&times;</button>
+        </div>
+        <form id="reset-pwd-form" novalidate>
+            <div class="modal-body">
+                <div id="reset-pwd-error" class="alert alert-danger" style="display:none;"></div>
+                <input type="hidden" id="rp-user-id">
+                <p id="rp-user-desc" style="margin:0 0 14px;color:var(--ink-secondary);"></p>
+                <div class="form-group">
+                    <label class="form-label" for="rp-password">新密码 <span class="req">*</span></label>
+                    <input id="rp-password" type="password" class="form-control" placeholder="请输入 6~64 位新密码">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close-modal="reset-pwd-modal">取消</button>
+                <button id="rp-submit-btn" type="submit" class="btn btn-primary">确认重置</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/webjars/jquery/3.7.1/jquery.min.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
