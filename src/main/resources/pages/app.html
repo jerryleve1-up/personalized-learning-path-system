@@ -41,8 +41,8 @@
         <main id="app-content" class="content-area">
             <div class="panel">
                 <div class="empty-state">
-                    <h3>正在加载工作台...</h3>
-                    <p>请稍候，系统正在校验您的角色与数据访问范围。</p>
+                    <h3>正在加载...</h3>
+                    <p>请稍候。</p>
                 </div>
             </div>
         </main>
@@ -76,9 +76,9 @@
                     <div class="form-group">
                         <label class="form-label" for="uf-role">用户角色 <span class="req">*</span></label>
                         <select id="uf-role" class="form-control">
-                            <option value="STUDENT">学员 (STUDENT)</option>
-                            <option value="TEACHER">教师/导师 (TEACHER)</option>
-                            <option value="ADMIN">系统管理员 (ADMIN)</option>
+                            <option value="STUDENT">学员</option>
+                            <option value="TEACHER">教师（导师）</option>
+                            <option value="ADMIN">系统管理员</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -92,7 +92,7 @@
 
                 <div id="uf-password-wrap" class="form-group">
                     <label class="form-label" for="uf-password">初始密码 <span class="req">*</span></label>
-                    <input id="uf-password" type="password" class="form-control" placeholder="至少 6 位字符（服务端 BCrypt 加密存储）">
+                    <input id="uf-password" type="password" class="form-control" placeholder="请输入 6~64 位初始密码">
                 </div>
 
                 <div id="uf-advisor-wrap" class="form-group">

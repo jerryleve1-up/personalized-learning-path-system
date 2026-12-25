@@ -94,29 +94,29 @@ public class AuthService {
         if (RoleConstants.STUDENT.equals(role)) {
             return List.of(
                     new MenuItem("workbench", "工作台首页", "/", null, true),
-                    new MenuItem("assessment", "入学测评", "/student/assessment", "阶段3", false),
-                    new MenuItem("my-path", "我的学习路径", "/student/path", "阶段3", false),
-                    new MenuItem("checkin", "学习打卡与测验", "/student/checkin", "阶段4", false),
-                    new MenuItem("reports", "学习报告与档案", "/student/reports", "阶段4", false),
-                    new MenuItem("messages", "消息中心", "/messages", "阶段3", false)
+                    new MenuItem("assessment", "入学测评", "/student/assessment", null, false),
+                    new MenuItem("my-path", "我的学习路径", "/student/path", null, false),
+                    new MenuItem("checkin", "学习打卡与测验", "/student/checkin", null, false),
+                    new MenuItem("reports", "学习报告与档案", "/student/reports", null, false),
+                    new MenuItem("messages", "消息中心", "/messages", null, false)
             );
         }
         if (RoleConstants.TEACHER.equals(role)) {
             return List.of(
                     new MenuItem("workbench", "工作台首页", "/", null, true),
-                    new MenuItem("teacher-paths", "路径审核与管理", "/teacher/paths", "阶段3", false),
-                    new MenuItem("teacher-warnings", "进度预警与干预", "/teacher/warnings", "阶段5", false),
+                    new MenuItem("teacher-paths", "路径审核与管理", "/teacher/paths", null, false),
+                    new MenuItem("teacher-warnings", "进度预警与干预", "/teacher/warnings", null, false),
                     new MenuItem("teacher-students", "所辖学员档案", "/teacher/students", null, true),
-                    new MenuItem("messages", "消息中心", "/messages", "阶段3", false)
+                    new MenuItem("messages", "消息中心", "/messages", null, false)
             );
         }
         return List.of(
                 new MenuItem("workbench", "工作台首页", "/", null, true),
                 new MenuItem("admin-users", "用户与权限管理", "/admin/users", null, true),
-                new MenuItem("admin-content", "课程与内容管理", "/admin/content", "阶段2", false),
-                new MenuItem("admin-dashboard", "全局数据看板", "/admin/dashboard", "阶段5", false),
-                new MenuItem("admin-system", "预警规则与系统设置", "/admin/system", "阶段2", false),
-                new MenuItem("messages", "消息中心", "/messages", "阶段3", false)
+                new MenuItem("admin-content", "课程与内容管理", "/admin/content", null, false),
+                new MenuItem("admin-dashboard", "全局数据看板", "/admin/dashboard", null, false),
+                new MenuItem("admin-system", "预警规则与系统设置", "/admin/system", null, false),
+                new MenuItem("messages", "消息中心", "/messages", null, false)
         );
     }
 }

@@ -57,28 +57,30 @@
         if (user.role === 'ADMIN') {
             $('#app-content').html(
                 '<div class="stat-grid" id="admin-stats">'
-                + '<div class="stat-card"><div class="stat-label">系统总账号数</div><div class="stat-value" id="st-total">--</div><div class="stat-note">含学员、教师与管理员</div></div>'
-                + '<div class="stat-card"><div class="stat-label">在学学员数</div><div class="stat-value" id="st-students">--</div><div class="stat-note">可绑定指导教师与生成路径</div></div>'
+                + '<div class="stat-card"><div class="stat-label">系统总账号数</div><div class="stat-value" id="st-total">--</div><div class="stat-note">学员、教师与管理员总数</div></div>'
+                + '<div class="stat-card"><div class="stat-label">在学学员数</div><div class="stat-value" id="st-students">--</div><div class="stat-note">参与路径规划与进度追踪</div></div>'
                 + '<div class="stat-card"><div class="stat-label">指导教师数</div><div class="stat-value" id="st-teachers">--</div><div class="stat-note">负责路径审核与预警干预</div></div>'
-                + '<div class="stat-card"><div class="stat-label">当前阶段进度</div><div class="stat-value">阶段 1</div><div class="stat-note">认证、RBAC 与账号体系已就绪</div></div>'
+                + '<div class="stat-card"><div class="stat-label">正常启用账号</div><div class="stat-value" id="st-active">--</div><div class="stat-note">当前可正常登录系统</div></div>'
                 + '</div>'
                 + '<section class="panel">'
-                + '<div class="panel-header"><div><h2 class="panel-title">管理员快捷入口</h2>'
-                + '<p class="panel-desc">维护用户账号、分配角色与师生绑定关系，后续阶段将陆续开放课程内容、预警规则与全局数据看板。</p></div>'
+                + '<div class="panel-header"><div><h2 class="panel-title">常用管理入口</h2>'
+                + '<p class="panel-desc">统一维护用户账号、角色权限与学员指导关系，保障教学管理有序开展。</p></div>'
                 + '<a class="btn btn-primary" href="/admin/users">进入用户与权限管理</a></div>'
                 + '<div class="kv-grid">'
-                + '<div class="kv-item"><div class="kv-label">账号安全策略</div><div class="kv-value">BCrypt 不可逆哈希 + 会话状态实时核验</div></div>'
-                + '<div class="kv-item"><div class="kv-label">服务端权限拦截</div><div class="kv-value">接口与页面路由双重 @RequireRole 校验</div></div>'
-                + '<div class="kv-item"><div class="kv-label">数据访问隔离</div><div class="kv-value">学员仅本人 · 教师仅所辖 · 管理员全局</div></div>'
+                + '<div class="kv-item"><div class="kv-label">账号与师生管理</div><div class="kv-value">新增、编辑或停用账号，并为学员分配指导教师</div></div>'
+                + '<div class="kv-item"><div class="kv-label">课程与模板维护</div><div class="kv-value">管理课程、章节、知识点、题库与路径模板</div></div>'
+                + '<div class="kv-item"><div class="kv-label">预警与数据看板</div><div class="kv-value">配置进度预警阈值，查看整体完课率与薄弱分布</div></div>'
                 + '</div></section>'
             );
             PLPS.api({ url: '/api/admin/users', data: { page: 1, size: 100 } }).done(function (res) {
                 var items = res.items || [];
                 var students = items.filter(function (u) { return u.role === 'STUDENT'; }).length;
                 var teachers = items.filter(function (u) { return u.role === 'TEACHER'; }).length;
+                var active = items.filter(function (u) { return Number(u.status) === 1; }).length;
                 $('#st-total').text(res.total);
                 $('#st-students').text(students);
                 $('#st-teachers').text(teachers);
+                $('#st-active').text(active);
             });
             return;
         }
@@ -86,14 +88,14 @@
         if (user.role === 'TEACHER') {
             $('#app-content').html(
                 '<div class="stat-grid">'
-                + '<div class="stat-card"><div class="stat-label">所辖学员总数</div><div class="stat-value" id="tc-count">--</div><div class="stat-note">由系统管理员分配绑定</div></div>'
-                + '<div class="stat-card"><div class="stat-label">已完成入学测评</div><div class="stat-value" id="tc-assessed">--</div><div class="stat-note">测评后可自动生成待审核路径</div></div>'
-                + '<div class="stat-card"><div class="stat-label">数据访问范围</div><div class="stat-value">仅所辖学员</div><div class="stat-note">越权访问其他导师学员将被服务端拦截</div></div>'
+                + '<div class="stat-card"><div class="stat-label">所辖学员总数</div><div class="stat-value" id="tc-count">--</div><div class="stat-note">当前名下指导的学员</div></div>'
+                + '<div class="stat-card"><div class="stat-label">已完成入学测评</div><div class="stat-value" id="tc-assessed">--</div><div class="stat-note">已建立学员画像</div></div>'
+                + '<div class="stat-card"><div class="stat-label">待完成入学测评</div><div class="stat-value" id="tc-unassessed">--</div><div class="stat-note">需提醒完成入学测评</div></div>'
                 + '</div>'
                 + '<section class="panel">'
-                + '<div class="panel-header"><div><h2 class="panel-title">导师工作概览</h2>'
-                + '<p class="panel-desc">您可以查看所辖学员画像与档案，路径审核与预警干预将在后续阶段上线。</p></div>'
-                + '<a class="btn btn-primary" href="/teacher/students">查看所辖学员档案</a></div>'
+                + '<div class="panel-header"><div><h2 class="panel-title">所辖学员概况</h2>'
+                + '<p class="panel-desc">查看所辖学员的学习目标、每周投入时长与测评进度。</p></div>'
+                + '<a class="btn btn-primary" href="/teacher/students">查看全部所辖学员</a></div>'
                 + '<div id="tc-student-preview">正在加载所辖学员...</div>'
                 + '</section>'
             );
@@ -101,6 +103,7 @@
                 $('#tc-count').text(list.length);
                 var assessed = list.filter(function (s) { return Number(s.entranceAssessed) === 1; }).length;
                 $('#tc-assessed').text(assessed);
+                $('#tc-unassessed').text(Math.max(0, list.length - assessed));
                 if (!list.length) {
                     $('#tc-student-preview').html('<div class="empty-state"><p>当前暂无绑定到您名下的学员。</p></div>');
                     return;
@@ -125,14 +128,14 @@
 
         // STUDENT
         var notice = user.entranceAssessed
-            ? '<div class="alert alert-info">您已完成入学测评，可随时查看个人学习档案与后续规划。</div>'
-            : '<div class="alert alert-info">提示：您尚未完成入学测评。入学测评与个性化路径生成功能将在阶段 3 开放，当前可先查看个人档案信息。</div>';
+            ? '<div class="alert alert-info">您已完成入学测评，可随时查看个人学习路径与学习档案。</div>'
+            : '<div class="alert alert-info">您尚未完成入学测评，完成测评并设置学习目标后，系统将为您生成个性化学习路径。</div>';
 
         $('#app-content').html(
             notice
             + '<section class="panel">'
             + '<div class="panel-header"><div><h2 class="panel-title">我的学习概览</h2>'
-            + '<p class="panel-desc">系统仅向您展示本人的画像、路径与学习记录。</p></div>'
+            + '<p class="panel-desc">查看您的学习目标、每周计划时长与指导教师信息。</p></div>'
             + '<a class="btn btn-primary" href="/students/' + user.id + '/archive">查看个人学习档案</a></div>'
             + '<div id="stu-profile-box" class="kv-grid">正在加载个人画像...</div>'
             + '</section>'
@@ -479,13 +482,13 @@
         });
     }
 
-    /* ========= 受控学员学习档案页 ========= */
+    /* ========= 学员学习档案页 ========= */
     function renderStudentArchive(studentId) {
         setPageTitle('学员个人学习档案');
         $('#app-content').html(
             '<section class="panel">'
             + '<div class="panel-header"><div><h2 class="panel-title">学员学习档案与画像</h2>'
-            + '<p class="panel-desc">该页面受服务端 DataScopeChecker 保护，仅学员本人、其指导教师及系统管理员可访问。</p></div>'
+            + '<p class="panel-desc">查看学员基础资料、学习目标、每周投入时长及入学测评概况。</p></div>'
             + '<a class="btn btn-secondary btn-sm" href="/">返回工作台</a></div>'
             + '<div id="archive-detail-body">正在加载档案...</div>'
             + '</section>'
@@ -509,26 +512,25 @@
         });
     }
 
-    function renderUpcoming(path) {
+    function renderEmptyModule(path) {
         var metaMap = {
-            '/admin/content': { title: '课程与内容管理', phase: '阶段 2', desc: '课程、章节、课时、知识点先修关系、标签、学习资源、题库与路径模板库维护将在此上线。' },
-            '/admin/system': { title: '预警规则与系统设置', phase: '阶段 2 / 阶段 5', desc: '可配置预警规则阈值（连续未学习天数、进度落后百分比）与基础参数配置。' },
-            '/student/assessment': { title: '入学测评', phase: '阶段 3', desc: '支持单选、多选、填空自动判分，量化知识点掌握度并生成学员画像。' },
-            '/student/path': { title: '我的学习路径', phase: '阶段 3', desc: '展示已生效个性化路径、各阶段预计时长、调整记录与调整申请。' },
-            '/teacher/paths': { title: '路径审核与管理', phase: '阶段 3', desc: '教师端审核待审路径、微调课程/知识点顺序与增删内容，并同步学员端。' },
-            '/messages': { title: '消息中心', phase: '阶段 3', desc: '路径审核、调整、预警与重排站内消息通知、关联业务跳转与已读管理。' },
-            '/student/checkin': { title: '学习打卡与测验', phase: '阶段 4', desc: '课时打卡（防重）、作业与测验提交自动判分及三级进度实时刷新。' },
-            '/student/reports': { title: '学习报告与档案', phase: '阶段 4', desc: '课时/章节/知识点三级进度、周报月报 ECharts 图表与结业档案。' },
-            '/teacher/warnings': { title: '进度预警与干预', phase: '阶段 5', desc: '查看未处理预警、批注辅导、联动调路径或线下沟通并留痕闭环。' },
-            '/admin/dashboard': { title: '全局数据看板', phase: '阶段 5', desc: '完课率、平均进度、薄弱知识点分布、预警统计及 Excel/CSV 导出。' }
+            '/admin/content': { title: '课程与内容管理', emptyTitle: '暂无课程与题库内容', desc: '当前尚未录入课程、章节、知识点或路径模板数据。' },
+            '/admin/system': { title: '预警规则与系统设置', emptyTitle: '暂无自定义系统配置', desc: '当前使用系统默认预警规则与基础参数。' },
+            '/student/assessment': { title: '入学测评', emptyTitle: '暂无可用入学测评试卷', desc: '请联系管理员或指导教师配置测评题库后再开始作答。' },
+            '/student/path': { title: '我的学习路径', emptyTitle: '暂无已生效的学习路径', desc: '完成入学测评并经指导教师审核通过后，您的个性化学习路径将显示在此处。' },
+            '/teacher/paths': { title: '路径审核与管理', emptyTitle: '暂无待审核或生效中的学员路径', desc: '当所辖学员完成入学测评并提交学习路径后，可在此进行审核与微调。' },
+            '/messages': { title: '消息中心', emptyTitle: '暂无站内消息', desc: '路径审核、调整、进度预警与重排通知将集中展示在此处。' },
+            '/student/checkin': { title: '学习打卡与测验', emptyTitle: '暂无待学习课时', desc: '学习路径生效后，可按阶段进行每日打卡、作业与测验提交。' },
+            '/student/reports': { title: '学习报告与档案', emptyTitle: '暂无周报与月报记录', desc: '开始学习打卡与测验后，系统将按周期汇总学习趋势与薄弱知识点。' },
+            '/teacher/warnings': { title: '进度预警与干预', emptyTitle: '暂无进度预警记录', desc: '所辖学员触发学习进度预警后，可在此进行批注辅导或干预处理。' },
+            '/admin/dashboard': { title: '全局数据看板', emptyTitle: '暂无统计数据', desc: '学员开始学习与测评后，此处将汇总展示完课率、平均进度与薄弱知识点分布。' }
         };
-        var info = metaMap[path] || { title: '功能模块', phase: '开发中', desc: '该模块正在按阶段开发计划推进中。' };
+        var info = metaMap[path] || { title: '功能页面', emptyTitle: '暂无数据', desc: '当前页面暂无可展示的业务记录。' };
         setPageTitle(info.title);
         $('#app-content').html(
             '<section class="panel"><div class="empty-state">'
-            + '<span class="badge badge-brand" style="margin-bottom:10px;">计划排期：' + PLPS.escapeHtml(info.phase) + '</span>'
-            + '<h3>' + PLPS.escapeHtml(info.title) + '</h3>'
-            + '<p style="max-width:520px;margin:0 auto 20px;">' + PLPS.escapeHtml(info.desc) + '</p>'
+            + '<h3>' + PLPS.escapeHtml(info.emptyTitle) + '</h3>'
+            + '<p style="max-width:480px;margin:0 auto 20px;">' + PLPS.escapeHtml(info.desc) + '</p>'
             + '<a class="btn btn-secondary" href="/">返回工作台首页</a>'
             + '</div></section>'
         );
@@ -553,7 +555,7 @@
             renderStudentArchive(Number(archiveMatch[1]));
             return;
         }
-        renderUpcoming(path);
+        renderEmptyModule(path);
     }
 
     $('#logout-btn').on('click', function () {
