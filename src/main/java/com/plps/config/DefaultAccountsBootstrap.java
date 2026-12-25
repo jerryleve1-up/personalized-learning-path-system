@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -20,6 +21,7 @@ import java.math.BigDecimal;
  * 若数据库中账号已存在则跳过，不会覆盖任何已修改数据。
  */
 @Component
+@Order(10)
 public class DefaultAccountsBootstrap implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DefaultAccountsBootstrap.class);

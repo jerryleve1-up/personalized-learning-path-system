@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.plps.content.mapper.QuestionMapper">
+
+    <select id="selectQuestions" resultType="com.plps.content.entity.Question">
+        SELECT id, kp_id, question_type, stem, options_json, correct_answer,
+               score, difficulty, usage_scope, status, created_at
+        FROM question
+        <where>
+            <if test="kpId != null">
+                AND kp_id = #{kpId}
+            </if>
+            <if test="questionType != null and questionType != ''">
+                AND question_type = #{questionType}
+            </if>
+            <if test="usageScope != null and usageScope != ''">
+                AND usage_scope = #{usageScope}
+            </if>
+            <if test="difficulty != null and difficulty != ''">
+                AND difficulty = #{difficulty}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND stem LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectById" resultType="com.plps.content.entity.Question">
+        SELECT id, kp_id, question_type, stem, options_json, correct_answer,
+               score, difficulty, usage_scope, status, created_at
+        FROM question WHERE id = #{id}
+    </select>
+
+    <select id="selectActiveForScope" resultType="com.plps.content.entity.Question">
+        SELECT id, kp_id, question_type, stem, options_json, correct_answer,
+               score, difficulty, usage_scope, status, created_at
+        FROM question
+        WHERE status = 1
+          AND (usage_scope = #{scope} OR usage_scope = 'ALL')
+        <if test="kpIds != null and kpIds.size() > 0">
+            AND kp_id IN
+            <foreach collection="kpIds" item="kpId" open="(" separator="," close=")">
+                #{kpId}
+            </foreach>
+        </if>
+        ORDER BY kp_id ASC, id ASC
+    </select>
+
+    <insert id="insert" parameterType="com.plps.content.entity.Question" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO question (kp_id, question_type, stem, options_json, correct_answer, score, difficulty, usage_scope, status)
+        VALUES (#{kpId}, #{questionType}, #{stem}, #{optionsJson}, #{correctAnswer},
+                COALESCE(#{score}, 10.00), COALESCE(#{difficulty}, 'MEDIUM'),
+                COALESCE(#{usageScope}, 'ALL'), COALESCE(#{status}, 1))
+    </insert>
+
+    <update id="update" parameterType="com.plps.content.entity.Question">
+        UPDATE question
+        SET kp_id = #{kpId},
+            question_type = #{questionType},
+            stem = #{stem},
+            options_json = #{optionsJson},
+            correct_answer = #{correctAnswer},
+            score = COALESCE(#{score}, score),
+            difficulty = COALESCE(#{difficulty}, difficulty),
+            usage_scope = COALESCE(#{usageScope}, usage_scope),
+            status = COALESCE(#{status}, status)
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE question SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM question WHERE id = #{id}
+    </delete>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM question
+    </select>
+</mapper>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.plps.warning.mapper.WarningRuleMapper">
+
+    <select id="selectAll" resultType="com.plps.warning.entity.WarningRule">
+        SELECT id, rule_code, rule_name, threshold_value, unit, warning_level, enabled, updated_by, updated_at
+        FROM warning_rule
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectById" resultType="com.plps.warning.entity.WarningRule">
+        SELECT id, rule_code, rule_name, threshold_value, unit, warning_level, enabled, updated_by, updated_at
+        FROM warning_rule WHERE id = #{id}
+    </select>
+
+    <select id="selectByCode" resultType="com.plps.warning.entity.WarningRule">
+        SELECT id, rule_code, rule_name, threshold_value, unit, warning_level, enabled, updated_by, updated_at
+        FROM warning_rule WHERE rule_code = #{ruleCode}
+    </select>
+
+    <insert id="insert" parameterType="com.plps.warning.entity.WarningRule" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO warning_rule (rule_code, rule_name, threshold_value, unit, warning_level, enabled, updated_by)
+        VALUES (#{ruleCode}, #{ruleName}, #{thresholdValue}, #{unit}, COALESCE(#{warningLevel}, 'MEDIUM'), COALESCE(#{enabled}, 1), #{updatedBy})
+    </insert>
+
+    <update id="update" parameterType="com.plps.warning.entity.WarningRule">
+        UPDATE warning_rule
+        SET rule_name = #{ruleName},
+            threshold_value = #{thresholdValue},
+            unit = #{unit},
+            warning_level = #{warningLevel},
+            enabled = #{enabled},
+            updated_by = #{updatedBy}
+        WHERE id = #{id}
+    </update>
+</mapper>

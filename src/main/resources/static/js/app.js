@@ -546,6 +546,16 @@
             renderAdminUsers();
             return;
         }
+        if (path === '/admin/content' && window.PLPS_CONTENT) {
+            setPageTitle('课程与内容管理');
+            window.PLPS_CONTENT.renderContentManagement();
+            return;
+        }
+        if (path === '/admin/system' && window.PLPS_CONTENT) {
+            setPageTitle('预警规则与系统设置');
+            window.PLPS_CONTENT.renderSystemSettings();
+            return;
+        }
         if (path === '/teacher/students') {
             renderManagedStudents();
             return;

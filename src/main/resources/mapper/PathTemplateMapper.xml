@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.plps.content.mapper.PathTemplateMapper">
+
+    <select id="selectTemplates" resultType="com.plps.content.entity.PathTemplate">
+        SELECT id, template_name, target_audience, description, total_hours, status, created_by, created_at, updated_at
+        FROM path_template
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (template_name LIKE CONCAT('%', #{keyword}, '%')
+                     OR target_audience LIKE CONCAT('%', #{keyword}, '%')
+                     OR description LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectById" resultType="com.plps.content.entity.PathTemplate">
+        SELECT id, template_name, target_audience, description, total_hours, status, created_by, created_at, updated_at
+        FROM path_template WHERE id = #{id}
+    </select>
+
+    <insert id="insertTemplate" parameterType="com.plps.content.entity.PathTemplate" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO path_template (template_name, target_audience, description, total_hours, status, created_by)
+        VALUES (#{templateName}, #{targetAudience}, #{description}, COALESCE(#{totalHours}, 0.0), COALESCE(#{status}, 1), #{createdBy})
+    </insert>
+
+    <update id="updateTemplate" parameterType="com.plps.content.entity.PathTemplate">
+        UPDATE path_template
+        SET template_name = #{templateName},
+            target_audience = #{targetAudience},
+            description = #{description},
+            total_hours = COALESCE(#{totalHours}, total_hours),
+            status = COALESCE(#{status}, status)
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteTemplate">
+        DELETE FROM path_template WHERE id = #{id}
+    </delete>
+
+    <select id="selectItemsByTemplateId" resultType="com.plps.content.entity.PathTemplateItem">
+        SELECT id, template_id, stage_no, stage_name, course_id, chapter_id, lesson_id, kp_id, sort_order, estimated_minutes
+        FROM path_template_item
+        WHERE template_id = #{templateId}
+        ORDER BY stage_no ASC, sort_order ASC, id ASC
+    </select>
+
+    <insert id="insertItem" parameterType="com.plps.content.entity.PathTemplateItem" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO path_template_item (template_id, stage_no, stage_name, course_id, chapter_id, lesson_id, kp_id, sort_order, estimated_minutes)
+        VALUES (#{templateId}, #{stageNo}, #{stageName}, #{courseId}, #{chapterId}, #{lessonId}, #{kpId}, COALESCE(#{sortOrder}, 1), COALESCE(#{estimatedMinutes}, 30))
+    </insert>
+
+    <delete id="deleteItemsByTemplateId">
+        DELETE FROM path_template_item WHERE template_id = #{templateId}
+    </delete>
+
+    <select id="countTemplates" resultType="long">
+        SELECT COUNT(*) FROM path_template
+    </select>
+</mapper>

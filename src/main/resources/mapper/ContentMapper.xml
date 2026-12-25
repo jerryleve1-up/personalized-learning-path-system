@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.plps.content.mapper.ContentMapper">
+
+    <!-- Course -->
+    <select id="selectCourses" resultType="com.plps.content.entity.Course">
+        SELECT DISTINCT c.id, c.course_code, c.title, c.description, c.difficulty,
+               c.total_hours, c.status, c.created_by, c.created_at, c.updated_at
+        FROM course c
+        <if test="tagId != null">
+            INNER JOIN content_tag_rel r ON r.target_type = 'COURSE' AND r.target_id = c.id AND r.tag_id = #{tagId}
+        </if>
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (c.title LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.course_code LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.description LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="difficulty != null and difficulty != ''">
+                AND c.difficulty = #{difficulty}
+            </if>
+            <if test="status != null">
+                AND c.status = #{status}
+            </if>
+        </where>
+        ORDER BY c.id ASC
+    </select>
+
+    <select id="selectCourseById" resultType="com.plps.content.entity.Course">
+        SELECT id, course_code, title, description, difficulty, total_hours, status, created_by, created_at, updated_at
+        FROM course WHERE id = #{id}
+    </select>
+
+    <select id="selectCourseByCode" resultType="com.plps.content.entity.Course">
+        SELECT id, course_code, title, description, difficulty, total_hours, status, created_by, created_at, updated_at
+        FROM course WHERE course_code = #{courseCode}
+    </select>
+
+    <select id="countCourses" resultType="long">
+        SELECT COUNT(*) FROM course
+    </select>
+
+    <insert id="insertCourse" parameterType="com.plps.content.entity.Course" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO course (course_code, title, description, difficulty, total_hours, status, created_by)
+        VALUES (#{courseCode}, #{title}, #{description}, #{difficulty}, COALESCE(#{totalHours}, 0.0), COALESCE(#{status}, 1), #{createdBy})
+    </insert>
+
+    <update id="updateCourse" parameterType="com.plps.content.entity.Course">
+        UPDATE course
+        SET title = #{title},
+            description = #{description},
+            difficulty = #{difficulty},
+            total_hours = COALESCE(#{totalHours}, total_hours),
+            status = COALESCE(#{status}, status)
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateCourseStatus">
+        UPDATE course SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <!-- Chapter -->
+    <select id="selectChaptersByCourseId" resultType="com.plps.content.entity.Chapter">
+        SELECT id, course_id, title, sort_order, estimated_hours, created_at, updated_at
+        FROM chapter WHERE course_id = #{courseId}
+        ORDER BY sort_order ASC, id ASC
+    </select>
+
+    <select id="selectChapterById" resultType="com.plps.content.entity.Chapter">
+        SELECT id, course_id, title, sort_order, estimated_hours, created_at, updated_at
+        FROM chapter WHERE id = #{id}
+    </select>
+
+    <insert id="insertChapter" parameterType="com.plps.content.entity.Chapter" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO chapter (course_id, title, sort_order, estimated_hours)
+        VALUES (#{courseId}, #{title}, COALESCE(#{sortOrder}, 1), COALESCE(#{estimatedHours}, 1.0))
+    </insert>
+
+    <update id="updateChapter" parameterType="com.plps.content.entity.Chapter">
+        UPDATE chapter
+        SET title = #{title},
+            sort_order = COALESCE(#{sortOrder}, sort_order),
+            estimated_hours = COALESCE(#{estimatedHours}, estimated_hours)
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteChapter">
+        DELETE FROM chapter WHERE id = #{id}
+    </delete>
+
+    <select id="countLessonsByChapterId" resultType="long">
+        SELECT COUNT(*) FROM lesson WHERE chapter_id = #{chapterId}
+    </select>
+
+    <!-- KnowledgePoint -->
+    <select id="selectKnowledgePoints" resultType="com.plps.content.entity.KnowledgePoint">
+        SELECT DISTINCT kp.id, kp.kp_code, kp.course_id, kp.name, kp.description, kp.difficulty, kp.created_at, kp.updated_at
+        FROM knowledge_point kp
+        <if test="tagId != null">
+            INNER JOIN content_tag_rel r ON r.target_type = 'KP' AND r.target_id = kp.id AND r.tag_id = #{tagId}
+        </if>
+        <where>
+            <if test="courseId != null">
+                AND kp.course_id = #{courseId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (kp.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR kp.kp_code LIKE CONCAT('%', #{keyword}, '%')
+                     OR kp.description LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="difficulty != null and difficulty != ''">
+                AND kp.difficulty = #{difficulty}
+            </if>
+        </where>
+        ORDER BY kp.course_id ASC, kp.id ASC
+    </select>
+
+    <select id="selectKpById" resultType="com.plps.content.entity.KnowledgePoint">
+        SELECT id, kp_code, course_id, name, description, difficulty, created_at, updated_at
+        FROM knowledge_point WHERE id = #{id}
+    </select>
+
+    <select id="selectKpByCode" resultType="com.plps.content.entity.KnowledgePoint">
+        SELECT id, kp_code, course_id, name, description, difficulty, created_at, updated_at
+        FROM knowledge_point WHERE kp_code = #{kpCode}
+    </select>
+
+    <insert id="insertKp" parameterType="com.plps.content.entity.KnowledgePoint" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO knowledge_point (kp_code, course_id, name, description, difficulty)
+        VALUES (#{kpCode}, #{courseId}, #{name}, #{description}, COALESCE(#{difficulty}, 'BEGINNER'))
+    </insert>
+
+    <update id="updateKp" parameterType="com.plps.content.entity.KnowledgePoint">
+        UPDATE knowledge_point
+        SET course_id = #{courseId},
+            name = #{name},
+            description = #{description},
+            difficulty = COALESCE(#{difficulty}, difficulty)
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteKp">
+        DELETE FROM knowledge_point WHERE id = #{id}
+    </delete>
+
+    <select id="countLessonsByKpId" resultType="long">
+        SELECT COUNT(*) FROM lesson WHERE kp_id = #{kpId}
+    </select>
+
+    <!-- KpPrerequisite -->
+    <select id="selectAllPrerequisites" resultType="com.plps.content.entity.KpPrerequisite">
+        SELECT id, kp_id, prerequisite_kp_id, created_at FROM kp_prerequisite ORDER BY id ASC
+    </select>
+
+    <select id="selectPrerequisitesByKpId" resultType="com.plps.content.entity.KpPrerequisite">
+        SELECT id, kp_id, prerequisite_kp_id, created_at FROM kp_prerequisite WHERE kp_id = #{kpId} ORDER BY id ASC
+    </select>
+
+    <insert id="insertPrerequisite">
+        INSERT IGNORE INTO kp_prerequisite (kp_id, prerequisite_kp_id)
+        VALUES (#{kpId}, #{prerequisiteKpId})
+    </insert>
+
+    <delete id="deletePrerequisitesByKpId">
+        DELETE FROM kp_prerequisite WHERE kp_id = #{kpId}
+    </delete>
+
+    <delete id="deletePrerequisiteRefsToKp">
+        DELETE FROM kp_prerequisite WHERE kp_id = #{kpId} OR prerequisite_kp_id = #{kpId}
+    </delete>
+
+    <!-- Lesson -->
+    <select id="selectLessonsByCourseId" resultType="com.plps.content.entity.Lesson">
+        SELECT id, course_id, chapter_id, kp_id, title, sort_order, estimated_minutes, created_at, updated_at
+        FROM lesson WHERE course_id = #{courseId}
+        ORDER BY chapter_id ASC, sort_order ASC, id ASC
+    </select>
+
+    <select id="selectLessonsByChapterId" resultType="com.plps.content.entity.Lesson">
+        SELECT id, course_id, chapter_id, kp_id, title, sort_order, estimated_minutes, created_at, updated_at
+        FROM lesson WHERE chapter_id = #{chapterId}
+        ORDER BY sort_order ASC, id ASC
+    </select>
+
+    <select id="selectAllLessons" resultType="com.plps.content.entity.Lesson">
+        SELECT id, course_id, chapter_id, kp_id, title, sort_order, estimated_minutes, created_at, updated_at
+        FROM lesson ORDER BY course_id ASC, chapter_id ASC, sort_order ASC, id ASC
+    </select>
+
+    <select id="selectLessonById" resultType="com.plps.content.entity.Lesson">
+        SELECT id, course_id, chapter_id, kp_id, title, sort_order, estimated_minutes, created_at, updated_at
+        FROM lesson WHERE id = #{id}
+    </select>
+
+    <insert id="insertLesson" parameterType="com.plps.content.entity.Lesson" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO lesson (course_id, chapter_id, kp_id, title, sort_order, estimated_minutes)
+        VALUES (#{courseId}, #{chapterId}, #{kpId}, #{title}, COALESCE(#{sortOrder}, 1), COALESCE(#{estimatedMinutes}, 30))
+    </insert>
+
+    <update id="updateLesson" parameterType="com.plps.content.entity.Lesson">
+        UPDATE lesson
+        SET chapter_id = #{chapterId},
+            kp_id = #{kpId},
+            title = #{title},
+            sort_order = COALESCE(#{sortOrder}, sort_order),
+            estimated_minutes = COALESCE(#{estimatedMinutes}, estimated_minutes)
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteLesson">
+        DELETE FROM lesson WHERE id = #{id}
+    </delete>
+
+    <!-- Tag -->
+    <select id="selectTags" resultType="com.plps.content.entity.Tag">
+        SELECT id, name, category, created_at FROM tag
+        <where>
+            <if test="category != null and category != ''">
+                AND category = #{category}
+            </if>
+        </where>
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectTagById" resultType="com.plps.content.entity.Tag">
+        SELECT id, name, category, created_at FROM tag WHERE id = #{id}
+    </select>
+
+    <select id="selectTagByName" resultType="com.plps.content.entity.Tag">
+        SELECT id, name, category, created_at FROM tag WHERE name = #{name}
+    </select>
+
+    <insert id="insertTag" parameterType="com.plps.content.entity.Tag" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tag (name, category) VALUES (#{name}, COALESCE(#{category}, 'GENERAL'))
+    </insert>
+
+    <delete id="deleteTag">
+        DELETE FROM tag WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteTagRelsByTagId">
+        DELETE FROM content_tag_rel WHERE tag_id = #{tagId}
+    </delete>
+
+    <select id="selectTagsByTarget" resultType="com.plps.content.entity.Tag">
+        SELECT t.id, t.name, t.category, t.created_at
+        FROM tag t
+        INNER JOIN content_tag_rel r ON r.tag_id = t.id
+        WHERE r.target_type = #{targetType} AND r.target_id = #{targetId}
+        ORDER BY t.id ASC
+    </select>
+
+    <select id="selectTagRelsByType" resultType="map">
+        SELECT r.target_id AS targetId, t.id AS tagId, t.name AS tagName, t.category AS category
+        FROM content_tag_rel r
+        INNER JOIN tag t ON t.id = r.tag_id
+        WHERE r.target_type = #{targetType}
+        ORDER BY t.id ASC
+    </select>
+
+    <delete id="deleteTagRelsByTarget">
+        DELETE FROM content_tag_rel WHERE target_type = #{targetType} AND target_id = #{targetId}
+    </delete>
+
+    <insert id="insertTagRel">
+        INSERT IGNORE INTO content_tag_rel (target_type, target_id, tag_id)
+        VALUES (#{targetType}, #{targetId}, #{tagId})
+    </insert>
+
+    <!-- LearningResource -->
+    <select id="selectResources" resultType="com.plps.content.entity.LearningResource">
+        SELECT id, kp_id, lesson_id, resource_type, title, resource_url, file_size, uploaded_by, created_at
+        FROM learning_resource
+        <where>
+            <if test="kpId != null">
+                AND kp_id = #{kpId}
+            </if>
+            <if test="lessonId != null">
+                AND lesson_id = #{lessonId}
+            </if>
+            <if test="resourceType != null and resourceType != ''">
+                AND resource_type = #{resourceType}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND title LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectResourceById" resultType="com.plps.content.entity.LearningResource">
+        SELECT id, kp_id, lesson_id, resource_type, title, resource_url, file_size, uploaded_by, created_at
+        FROM learning_resource WHERE id = #{id}
+    </select>
+
+    <insert id="insertResource" parameterType="com.plps.content.entity.LearningResource" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO learning_resource (kp_id, lesson_id, resource_type, title, resource_url, file_size, uploaded_by)
+        VALUES (#{kpId}, #{lessonId}, #{resourceType}, #{title}, #{resourceUrl}, COALESCE(#{fileSize}, 0), #{uploadedBy})
+    </insert>
+
+    <delete id="deleteResource">
+        DELETE FROM learning_resource WHERE id = #{id}
+    </delete>
+
+</mapper>
